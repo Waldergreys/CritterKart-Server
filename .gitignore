@@ -1,0 +1,14 @@
+/node_modules/
+.env
+.env.*
+*.env
+/config/catalog.json
+/catalogo-*.json
+/local/
+/.critterkart-config.*/
+*.log
+*.pem
+*.key
+*.p12
+*.pfx
+*.zip
