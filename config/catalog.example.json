@@ -1,0 +1,5 @@
+{
+  "revision": "demo-local",
+  "trackIds": ["track-demo"],
+  "pilotIds": ["pilot-demo", "pilot-two"]
+}

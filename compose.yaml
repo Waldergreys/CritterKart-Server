@@ -1,0 +1,53 @@
+name: critterkart
+
+x-log: &log
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+services:
+  server:
+    build: .
+    environment:
+      CK_BIND: 0.0.0.0
+      CK_PORT: "8080"
+      CK_HOST_KEY: ${CK_HOST_KEY:?Execute scripts/servidor.sh init}
+      CK_CATALOG_FILE: /run/critterkart/catalog.json
+      CK_MAX_ROOMS: ${CK_MAX_ROOMS:-1}
+      CK_MAX_SOCKETS: ${CK_MAX_SOCKETS:-32}
+    volumes:
+      - ./local/catalog.json:/run/critterkart/catalog.json:ro
+    init: true
+    restart: unless-stopped
+    read_only: true
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    logging: *log
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/healthz').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 4
+
+  edge:
+    image: caddy:2.11.9-alpine
+    restart: unless-stopped
+    environment:
+      CK_DOMAIN: ${CK_DOMAIN:?Execute scripts/servidor.sh init}
+    ports:
+      - "80:80/tcp"
+      - "443:443/tcp"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    depends_on:
+      server:
+        condition: service_healthy
+    security_opt: ["no-new-privileges:true"]
+    logging: *log
+
+volumes:
+  caddy-data:
+  caddy-config:

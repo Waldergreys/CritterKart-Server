@@ -1,0 +1,18 @@
+{
+	admin off
+	servers {
+		protocols h1 h2
+	}
+}
+
+{$CK_DOMAIN} {
+	header Strict-Transport-Security "max-age=31536000"
+	header X-Content-Type-Options "nosniff"
+	@backend path /healthz /ws
+	handle @backend {
+		reverse_proxy server:8080
+	}
+	handle {
+		respond 404
+	}
+}
